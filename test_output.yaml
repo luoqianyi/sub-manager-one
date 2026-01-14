@@ -1,0 +1,88 @@
+mixed-port: 7890
+allow-lan: true
+bind-address: '*'
+mode: Rule
+log-level: info
+ipv6: false
+external-controller: 127.0.0.1:9090
+proxies:
+- name: 🇭🇰 HK-SS
+  type: ss
+  server: hk.example.com
+  port: 8388
+  cipher: aes-256-gcm
+  password: password123
+  udp: true
+- name: 🇯🇵 JP-VMess
+  type: vmess
+  server: jp.example.com
+  port: 443
+  uuid: uuid-1234
+  alterId: 0
+  cipher: auto
+  tls: true
+  skip-cert-verify: false
+  udp: true
+  network: ws
+  path: /vmess
+  ws-opts:
+    path: /vmess
+- name: 🇺🇸 US-VLESS
+  type: vless
+  server: us.example.com
+  port: 443
+  uuid: uuid-5678
+  encryption: none
+  udp: true
+  tls: true
+  skip-cert-verify: false
+  network: tcp
+- name: 🇸🇬 SG-Trojan
+  type: trojan
+  server: sg.example.com
+  port: 443
+  password: trojan-pass
+  udp: true
+  tls: true
+  skip-cert-verify: false
+proxy-groups:
+- name: 🚀 自动选择
+  type: url-test
+  proxies:
+  - 🇭🇰 HK-SS
+  - 🇯🇵 JP-VMess
+  - 🇺🇸 US-VLESS
+  - 🇸🇬 SG-Trojan
+  url: http://www.gstatic.com/generate_204
+  interval: 300
+- name: 🔖 手动选择
+  type: select
+  proxies:
+  - 🚀 自动选择
+  - 🇭🇰 HK-SS
+  - 🇯🇵 JP-VMess
+  - 🇺🇸 US-VLESS
+  - 🇸🇬 SG-Trojan
+- name: 🌍 国外流量
+  type: select
+  proxies:
+  - 🚀 自动选择
+  - 🔖 手动选择
+  - 🇭🇰 HK-SS
+  - 🇯🇵 JP-VMess
+  - 🇺🇸 US-VLESS
+  - 🇸🇬 SG-Trojan
+- name: 🎯 直连
+  type: select
+  proxies:
+  - DIRECT
+rules:
+- DOMAIN-SUFFIX,localhost,🎯 直连
+- DOMAIN-SUFFIX,local,🎯 直连
+- IP-CIDR,192.168.0.0/16,🎯 直连
+- IP-CIDR,10.0.0.0/8,🎯 直连
+- IP-CIDR,172.16.0.0/12,🎯 直连
+- DOMAIN-KEYWORD,baidu,🎯 直连
+- DOMAIN-KEYWORD,qq,🎯 直连
+- GEOIP,CN,🎯 直连
+- MATCH,🌍 国外流量

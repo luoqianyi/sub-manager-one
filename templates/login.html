@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - Sub Manager One</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .input-field {
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 10px 12px;
+            width: 100%;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            color: white;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success {
+            background: #10b981;
+        }
+        .toast.error {
+            background: #ef4444;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 4px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .tab-button {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-button.inactive {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        .tab-button.inactive:hover {
+            background: #e5e7eb;
+        }
+        .tips {
+            font-size: 12px;
+            color: #6b7280;
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .tips strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center px-4 py-8">
+        <div class="card p-8 w-full max-w-md">
+            <!-- 页面标题 -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">📦</h1>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Sub Manager One</h1>
+                <p class="text-gray-600 text-sm">订阅聚合管理系统</p>
+            </div>
+
+            <!-- 登录/注册标签切换 -->
+            <div class="flex gap-2 mb-8" id="authTabs">
+                <button class="tab-button active" id="loginTabBtn" onclick="switchAuthTab('login')">登录</button>
+                <button class="tab-button inactive" id="registerTabBtn" onclick="switchAuthTab('register')">注册</button>
+            </div>
+
+            <!-- 登录表单 -->
+            <form id="loginForm" class="space-y-4" style="display: block;">
+                <div class="form-group">
+                    <label for="loginUsername">用户名</label>
+                    <input type="text" id="loginUsername" class="input-field" placeholder="输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">密码</label>
+                    <input type="password" id="loginPassword" class="input-field" placeholder="输入密码" required>
+                </div>
+                <button type="button" class="btn-primary w-full" onclick="handleLogin()">登录</button>
+            </form>
+
+            <!-- 注册表单 -->
+            <form id="registerForm" class="space-y-4" style="display: none;">
+                <div class="form-group">
+                    <label for="regUsername">用户名</label>
+                    <input type="text" id="regUsername" class="input-field" placeholder="输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">密码</label>
+                    <input type="password" id="regPassword" class="input-field" placeholder="至少6个字符" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">邮箱</label>
+                    <input type="email" id="regEmail" class="input-field" placeholder="example@email.com" required>
+                </div>
+                <button type="button" class="btn-primary w-full" onclick="handleRegister()">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast 消息容器 -->
+    <div id="toast"></div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // 获取 JWT token
+        function getAuthToken() {
+            return localStorage.getItem('access_token');
+        }
+
+        // 页面加载时，如果已登录则跳转到应用页面
+        document.addEventListener('DOMContentLoaded', () => {
+            if (getAuthToken()) {
+                window.location.href = '/app';
+            }
+        });
+
+        // 切换认证标签
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const loginTabBtn = document.getElementById('loginTabBtn');
+            const registerTabBtn = document.getElementById('registerTabBtn');
+
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                loginTabBtn.className = 'tab-button active';
+                registerTabBtn.className = 'tab-button inactive';
+                // 清空表单
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                loginTabBtn.className = 'tab-button inactive';
+                registerTabBtn.className = 'tab-button active';
+                // 清空表单
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regEmail').value = '';
+            }
+        }
+
+        // 登录函数
+        async function login(username, password) {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '登录失败');
+                }
+
+                const data = await response.json();
+                localStorage.setItem('access_token', data.access_token);
+                localStorage.setItem('refresh_token', data.refresh_token);
+                localStorage.setItem('username', username);
+
+                showToast('登录成功！', 'success');
+
+                // 延迟跳转，让用户看到成功提示
+                setTimeout(() => {
+                    window.location.href = '/app';
+                }, 800);
+
+                return true;
+            } catch (error) {
+                showToast('登录失败: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        // 注册函数
+        async function register(username, password, email = '') {
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, email })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || '注册失败');
+                }
+
+                showToast('注册成功！请登录', 'success');
+
+                // 注册成功后切换到登录标签
+                setTimeout(() => {
+                    switchAuthTab('login');
+                    document.getElementById('loginUsername').value = username;
+                    document.getElementById('loginPassword').focus();
+                }, 800);
+
+                return true;
+            } catch (error) {
+                showToast('注册失败: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        // 处理登录按钮点击
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.querySelector('#loginForm .btn-primary');
+
+            if (!username || !password) {
+                showToast('请输入用户名和密码', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>登录中...';
+
+            await login(username, password);
+
+            if (!getAuthToken()) {
+                btn.disabled = false;
+                btn.innerHTML = '登录';
+            }
+        }
+
+        // 处理注册按钮点击
+        async function handleRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const email = document.getElementById('regEmail').value.trim();
+            const btn = document.querySelector('#registerForm .btn-primary');
+
+            if (!username || !password) {
+                showToast('请输入用户名和密码', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showToast('密码长度至少6位', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>注册中...';
+
+            await register(username, password, email);
+
+            if (!getAuthToken()) {
+                btn.disabled = false;
+                btn.innerHTML = '注册';
+            }
+        }
+
+        // 显示 Toast 提示
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast');
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast ${type}`;
+            toastEl.textContent = message;
+            toastContainer.appendChild(toastEl);
+
+            setTimeout(() => {
+                toastEl.remove();
+            }, 3000);
+        }
+
+        // 支持 Enter 键提交
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const loginForm = document.getElementById('loginForm');
+                const registerForm = document.getElementById('registerForm');
+
+                if (loginForm.style.display !== 'none') {
+                    handleLogin();
+                } else if (registerForm.style.display !== 'none') {
+                    handleRegister();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - Sub Manager One</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+        .input-field {
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 8px 12px;
+            width: 100%;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-info {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 4px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+        }
+        .toast.success {
+            background: #10b981;
+        }
+        .toast.error {
+            background: #ef4444;
+        }
+        .toast.info {
+            background: #3b82f6;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+        tr:hover {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen py-8">
+        <div class="container mx-auto px-4">
+            <!-- 页面头部 -->
+            <div class="mb-8 flex justify-between items-center">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2">⚙️ 管理后台</h1>
+                    <p class="text-white text-opacity-90">系统管理 - 用户、订阅、统计和迁移</p>
+                </div>
+                <button class="btn-secondary text-sm" onclick="handleLogout()">登出</button>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">👥 总用户数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalSubscriptions">0</div>
+                    <div class="stat-label">📋 总订阅源</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalNodes">0</div>
+                    <div class="stat-label">🔗 总节点数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="systemStatus">✅</div>
+                    <div class="stat-label">系统状态</div>
+                </div>
+            </div>
+
+            <!-- 标签页切换 -->
+            <div class="card p-6">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('users')">👥 用户管理</button>
+                    <button class="tab-btn" onclick="switchTab('subscriptions')">📋 订阅管理</button>
+                    <button class="tab-btn" onclick="switchTab('migrate')">🔄 数据迁移</button>
+                    <button class="tab-btn" onclick="switchTab('settings')">⚙️ 系统设置</button>
+                </div>
+
+                <!-- 用户管理标签页 -->
+                <div id="users" class="tab-content active">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">👥 用户管理</h2>
+                        <button class="btn-primary" onclick="openUserModal()">+ 添加用户</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>邮箱</th>
+                                    <th>身份</th>
+                                    <th>状态</th>
+                                    <th>订阅数</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersList">
+                                <tr>
+                                    <td colspan="7" class="text-center text-gray-400 py-8">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 订阅管理标签页 -->
+                <div id="subscriptions" class="tab-content">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">📋 订阅管理</h2>
+
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>订阅名称</th>
+                                    <th>所属用户</th>
+                                    <th>节点数</th>
+                                    <th>格式</th>
+                                    <th>状态</th>
+                                    <th>更新时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subscriptionsList">
+                                <tr>
+                                    <td colspan="7" class="text-center text-gray-400 py-8">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 数据迁移标签页 -->
+                <div id="migrate" class="tab-content">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">🔄 数据迁移</h2>
+
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                        <h3 class="font-bold text-blue-900 mb-2">📌 迁移说明</h3>
+                        <p class="text-blue-800 text-sm mb-3">
+                            此功能用于将旧系统中的租户数据迁移到新的用户系统。迁移过程如下：
+                        </p>
+                        <ul class="text-blue-800 text-sm space-y-1 ml-4">
+                            <li>✓ 自动检测旧的租户数据</li>
+                            <li>✓ 将租户转换为用户账户</li>
+                            <li>✓ 自动关联所有订阅和节点数据</li>
+                            <li>✓ 生成临时密码用于首次登录</li>
+                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="card p-6">
+                            <div class="text-4xl font-bold text-purple-600 mb-2" id="migrationStatus">-</div>
+                            <div class="text-gray-600">迁移状态</div>
+                        </div>
+                        <div class="card p-6">
+                            <div class="text-4xl font-bold text-green-600 mb-2" id="migratedCount">0</div>
+                            <div class="text-gray-600">已迁移租户</div>
+                        </div>
+                        <div class="card p-6">
+                            <div class="text-4xl font-bold text-orange-600 mb-2" id="pendingCount">0</div>
+                            <div class="text-gray-600">待迁移租户</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary w-full py-3 mb-4" onclick="startMigration()">开始数据迁移</button>
+
+                    <div id="migrationLog" class="bg-gray-100 p-4 rounded-lg text-sm font-mono text-gray-700 max-h-64 overflow-y-auto" style="display: none;">
+                    </div>
+                </div>
+
+                <!-- 系统设置标签页 -->
+                <div id="settings" class="tab-content">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">⚙️ 系统设置</h2>
+
+                    <div class="space-y-6">
+                        <!-- 应用信息 -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">📦 应用信息</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">应用名称:</span>
+                                    <span class="font-semibold" id="appName">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">版本号:</span>
+                                    <span class="font-semibold" id="appVersion">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">调试模式:</span>
+                                    <span class="font-semibold" id="debugMode">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 数据库信息 -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">🗄️ 数据库信息</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">用户总数:</span>
+                                    <span class="font-semibold" id="dbUserCount">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">订阅总数:</span>
+                                    <span class="font-semibold" id="dbSubCount">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">节点总数:</span>
+                                    <span class="font-semibold" id="dbNodeCount">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 系统状态 -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">💚 系统状态</h3>
+                            <div id="systemHealthStatus" class="space-y-2">
+                                <div class="text-center text-gray-400 py-4">加载中...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户编辑模态框 -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h2 id="userModalTitle" class="text-2xl font-bold text-gray-800 mb-4">添加用户</h2>
+            <form id="userForm" onsubmit="handleUserSubmit(event)">
+                <div id="userId" style="display: none;"></div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">用户名</label>
+                    <input type="text" id="userUsername" class="input-field" placeholder="用户名" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">邮箱</label>
+                    <input type="email" id="userEmail" class="input-field" placeholder="example@email.com">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">密码</label>
+                    <input type="password" id="userPassword" class="input-field" placeholder="新增用户请输入密码">
+                    <small class="text-gray-500" id="passwordHint">新增用户必需，编辑用户可留空</small>
+                </div>
+
+                <div class="mb-6">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" id="userIsAdmin">
+                        <span class="text-gray-700">管理员权限</span>
+                    </label>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="submit" class="btn-primary flex-1">保存</button>
+                    <button type="button" class="btn-secondary flex-1" onclick="closeUserModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除确认弹框 -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">⚠️ 确认删除</h2>
+            <p class="text-gray-600 mb-6">
+                确定要删除用户 <span id="deleteUsername" class="font-bold text-red-600"></span> 吗？<br>
+                <span class="text-sm text-red-500">此操作不可撤销，该用户的所有数据将被删除！</span>
+            </p>
+            <div class="flex gap-3">
+                <button type="button" class="btn-danger flex-1" onclick="confirmDeleteUser()">删除</button>
+                <button type="button" class="btn-secondary flex-1" onclick="closeDeleteConfirmModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户操作菜单弹框 -->
+    <div id="userActionModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <h2 class="text-xl font-bold text-gray-800 mb-2">⚙️ 用户操作</h2>
+            <p class="text-gray-600 mb-6">用户: <span id="actionUsername" class="font-bold"></span></p>
+
+            <div class="space-y-3">
+                <!-- 删除选项 -->
+                <button type="button" class="btn-danger w-full text-left px-4 py-3 rounded-lg hover:bg-red-600"
+                        onclick="openDeleteConfirmModal()">
+                    <span class="font-bold">🗑️ 删除用户</span>
+                    <p class="text-sm text-red-100 mt-1">永久删除此用户及其所有数据</p>
+                </button>
+
+                <!-- 启用/禁用选项 -->
+                <button type="button" id="statusActionBtn" class="btn-secondary w-full text-left px-4 py-3 rounded-lg hover:bg-gray-300"
+                        onclick="confirmToggleUserStatus()">
+                    <span class="font-bold" id="statusActionText">禁用用户</span>
+                    <p class="text-sm text-gray-600 mt-1" id="statusActionDesc">禁用后用户无法登录</p>
+                </button>
+
+                <!-- 取消按钮 -->
+                <button type="button" class="btn-secondary w-full py-2 rounded-lg"
+                        onclick="closeUserActionModal()">
+                    取消
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toast"></div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // 获取Auth Token
+        function getAuthToken() {
+            return localStorage.getItem('access_token');
+        }
+
+        // 获取请求头
+        function getHeaders() {
+            const token = getAuthToken();
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        // 全局API调用包装函数 - 自动处理401错误
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: options.headers || getHeaders()
+                });
+
+                // 处理401 - 未授权或权限不足
+                if (response.status === 401 || response.status === 403) {
+                    console.warn('认证失败或权限不足，重定向到登录页...');
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('refresh_token');
+                    localStorage.removeItem('username');
+                    showToast('认证失败，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1000);
+                    return null;
+                }
+
+                return response;
+            } catch (error) {
+                console.error('API调用出错:', error);
+                throw error;
+            }
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!getAuthToken()) {
+                window.location.href = '/login';
+                return;
+            }
+
+            loadStats();
+            loadUsers();
+            loadSubscriptions();
+            loadMigrationStatus();
+            loadSystemInfo();
+        });
+
+        // 登出函数
+        async function handleLogout() {
+            try {
+                const token = getAuthToken();
+                if (token) {
+                    await fetch(`${API_BASE}/auth/logout`, {
+                        method: 'POST',
+                        headers: getHeaders()
+                    });
+                }
+            } catch (error) {
+                console.error('登出API调用失败:', error);
+            } finally {
+                localStorage.removeItem('access_token');
+                localStorage.removeItem('refresh_token');
+                localStorage.removeItem('username');
+                showToast('已登出', 'info');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 800);
+            }
+        }
+
+        // 标签页切换
+        function switchTab(tabName) {
+            // 隐藏所有标签页内容
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // 显示选中的标签页
+            const tabElement = document.getElementById(tabName);
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+
+            // 激活对应的按钮
+            const activeBtn = document.querySelector(`[onclick="switchTab('${tabName}')"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            // 标签页切换时加载数据
+            if (tabName === 'users') {
+                loadUsers();
+            } else if (tabName === 'subscriptions') {
+                loadSubscriptions();
+            } else if (tabName === 'migrate') {
+                loadMigrationStatus();
+            } else if (tabName === 'settings') {
+                loadSystemInfo();
+            }
+        }
+
+        // 加载统计信息
+        async function loadStats() {
+            try {
+                // 获取用户数
+                const usersResp = await apiCall(`${API_BASE}/admin/users`);
+                if (!usersResp) return;
+                const users = await usersResp.json();
+                document.getElementById('totalUsers').textContent = users.length;
+
+                // 获取订阅数
+                const subsResp = await apiCall(`${API_BASE}/admin/subscriptions`);
+                if (!subsResp) return;
+                const subscriptions = await subsResp.json();
+                document.getElementById('totalSubscriptions').textContent = subscriptions.length;
+
+                // 计算节点数
+                let totalNodes = 0;
+                subscriptions.forEach(sub => {
+                    totalNodes += sub.nodes_count || 0;
+                });
+                document.getElementById('totalNodes').textContent = totalNodes;
+            } catch (error) {
+                console.error('加载统计信息失败:', error);
+                // 设置默认值
+                document.getElementById('totalUsers').textContent = '-';
+                document.getElementById('totalSubscriptions').textContent = '-';
+                document.getElementById('totalNodes').textContent = '-';
+            }
+        }
+
+        // 加载用户列表
+        async function loadUsers() {
+            try {
+                const response = await apiCall(`${API_BASE}/admin/users`);
+                if (!response) return;
+                const users = await response.json();
+
+                const tbody = document.getElementById('usersList');
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-8">暂无用户</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = users.map(user => `
+                    <tr>
+                        <td class="font-medium">${user.username}</td>
+                        <td>${user.email || '-'}</td>
+                        <td><span class="badge ${user.is_admin ? 'badge-warning' : 'badge-info'}">${user.is_admin ? '👨‍💼 管理员' : '👤 用户'}</span></td>
+                        <td><span class="badge ${user.is_active ? 'badge-success' : 'badge-danger'}">${user.is_active ? '✅ 激活' : '🚫 禁用'}</span></td>
+                        <td>${user.subscriptions_count || 0}</td>
+                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                        <td class="space-x-1">
+                            <button class="btn-secondary text-xs px-2 py-1" onclick="editUser(${user.id})">✏️ 编辑</button>
+                            <button class="btn-secondary text-xs px-2 py-1" onclick="showUserActions(${user.id}, '${user.username}', ${user.is_active})">⚙️ 更多</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                showToast('加载用户列表失败: ' + error.message, 'error');
+            }
+        }
+
+        // 加载订阅列表
+        async function loadSubscriptions() {
+            try {
+                const response = await apiCall(`${API_BASE}/admin/subscriptions`);
+                if (!response) return;
+                const subscriptions = await response.json();
+
+                const tbody = document.getElementById('subscriptionsList');
+                if (subscriptions.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-8">暂无订阅</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = subscriptions.map(sub => `
+                    <tr>
+                        <td class="font-medium">${sub.name}</td>
+                        <td>用户ID: ${sub.user_id || '-'}</td>
+                        <td>${sub.nodes_count || 0}</td>
+                        <td><span class="badge badge-info">${sub.format_type || '未知'}</span></td>
+                        <td><span class="badge ${sub.enabled ? 'badge-success' : 'badge-danger'}">${sub.enabled ? '✅ 启用' : '🚫 禁用'}</span></td>
+                        <td>${sub.last_updated ? new Date(sub.last_updated).toLocaleString() : '未更新'}</td>
+                        <td class="space-x-1">
+                            <button class="btn-secondary text-xs px-2 py-1" onclick="toggleSubscription(${sub.id}, ${!sub.enabled})">🔄 切换</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                showToast('加载订阅列表失败: ' + error.message, 'error');
+            }
+        }
+
+        // 加载迁移状态
+        async function loadMigrationStatus() {
+            try {
+                const response = await apiCall(`${API_BASE}/admin/migration-status`);
+                if (!response) return;
+                const data = await response.json();
+
+                document.getElementById('migrationStatus').textContent = data.migrated ? '✅ 已完成' : '⏳ 未迁移';
+                document.getElementById('migratedCount').textContent = data.migrated_tenants || 0;
+                document.getElementById('pendingCount').textContent = data.pending_tenants || 0;
+            } catch (error) {
+                console.error('加载迁移状态失败:', error);
+            }
+        }
+
+        // 开始数据迁移
+        async function startMigration() {
+            if (!confirm('确定要执行数据迁移吗？此操作无法撤销！')) return;
+
+            const btn = event.target;
+            const logDiv = document.getElementById('migrationLog');
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading"></span>迁移中...';
+                logDiv.style.display = 'block';
+                logDiv.textContent = '正在执行数据迁移...\n';
+
+                const response = await apiCall(`${API_BASE}/admin/migrate`, {
+                    method: 'POST'
+                });
+
+                if (!response) return;
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    logDiv.textContent += '✅ 迁移成功！\n\n' + JSON.stringify(data, null, 2);
+                    showToast('数据迁移成功！', 'success');
+                    loadMigrationStatus();
+                } else {
+                    logDiv.textContent += '❌ 迁移失败：\n' + (data.detail || JSON.stringify(data));
+                    showToast('迁移失败: ' + (data.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                logDiv.textContent += `❌ 错误: ${error.message}`;
+                showToast('迁移失败: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '开始数据迁移';
+            }
+        }
+
+        // 加载系统信息
+        async function loadSystemInfo() {
+            try {
+                const response = await apiCall(`${API_BASE}/info`);
+                if (!response) return;
+                const data = await response.json();
+
+                document.getElementById('appName').textContent = data.name || '-';
+                document.getElementById('appVersion').textContent = data.version || '-';
+                document.getElementById('debugMode').textContent = data.debug ? '✅ 启用' : '❌ 禁用';
+
+                // 加载系统健康状态
+                const healthResp = await apiCall(`${API_BASE}/health`);
+                if (!healthResp) return;
+                const healthData = await healthResp.json();
+
+                const healthDiv = document.getElementById('systemHealthStatus');
+                if (healthData.status === 'healthy') {
+                    healthDiv.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">✅</span>
+                            <div>
+                                <p class="font-semibold">系统运行正常</p>
+                                <p class="text-sm text-gray-600">所有服务运行正常，无异常告警</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    healthDiv.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">⚠️</span>
+                            <div>
+                                <p class="font-semibold">系统异常</p>
+                                <p class="text-sm text-gray-600">请检查系统日志</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载系统信息失败:', error);
+                document.getElementById('appName').textContent = '-';
+                document.getElementById('appVersion').textContent = '-';
+                document.getElementById('debugMode').textContent = '-';
+            }
+        }
+
+        // 用户管理函数
+        function openUserModal() {
+            document.getElementById('userId').textContent = '';
+            document.getElementById('userModalTitle').textContent = '添加用户';
+            document.getElementById('userForm').reset();
+            document.getElementById('userPassword').placeholder = '新增用户请输入密码';
+            document.getElementById('passwordHint').textContent = '新增用户必需，编辑用户可留空';
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        async function editUser(userId) {
+            // 获取用户详情并打开编辑模态框
+            try {
+                const response = await apiCall(`${API_BASE}/admin/users/${userId}`);
+                if (!response) return;
+                const user = await response.json();
+
+                document.getElementById('userId').textContent = userId;
+                document.getElementById('userModalTitle').textContent = '编辑用户';
+                document.getElementById('userUsername').value = user.username;
+                document.getElementById('userEmail').value = user.email || '';
+                document.getElementById('userPassword').value = '';
+                document.getElementById('userPassword').placeholder = '不修改密码请留空';
+                document.getElementById('userIsAdmin').checked = user.is_admin;
+                document.getElementById('passwordHint').textContent = '编辑用户可留空密码';
+
+                document.getElementById('userModal').classList.add('active');
+            } catch (error) {
+                showToast('加载用户信息失败: ' + error.message, 'error');
+            }
+        }
+
+        // 显示用户操作菜单modal
+        function showUserActions(userId, username, isActive) {
+            // 存储当前操作的用户ID和状态
+            window.currentActionUserId = userId;
+            window.currentActionUsername = username;
+            window.currentActionIsActive = isActive;
+
+            // 填充操作菜单
+            document.getElementById('actionUsername').textContent = username;
+
+            // 更新启用/禁用按钮的文本
+            const statusBtn = document.getElementById('statusActionBtn');
+            const statusText = document.getElementById('statusActionText');
+            const statusDesc = document.getElementById('statusActionDesc');
+
+            if (isActive) {
+                statusText.textContent = '🚫 禁用用户';
+                statusDesc.textContent = '禁用后用户无法登录';
+            } else {
+                statusText.textContent = '✅ 启用用户';
+                statusDesc.textContent = '启用后用户可以登录';
+            }
+
+            document.getElementById('userActionModal').classList.add('active');
+        }
+
+        // 关闭用户操作菜单
+        function closeUserActionModal() {
+            document.getElementById('userActionModal').classList.remove('active');
+            window.currentActionUserId = null;
+            window.currentActionUsername = null;
+            window.currentActionIsActive = null;
+        }
+
+        // 打开删除确认弹框
+        function openDeleteConfirmModal() {
+            document.getElementById('deleteUsername').textContent = window.currentActionUsername;
+            document.getElementById('deleteConfirmModal').classList.add('active');
+        }
+
+        // 关闭删除确认弹框
+        function closeDeleteConfirmModal() {
+            document.getElementById('deleteConfirmModal').classList.remove('active');
+        }
+
+        // 确认删除用户
+        async function confirmDeleteUser() {
+            const userId = window.currentActionUserId;
+            const username = window.currentActionUsername;
+            await deleteUser(userId, username);
+            closeDeleteConfirmModal();
+            closeUserActionModal();
+        }
+
+        // 确认切换用户状态
+        function confirmToggleUserStatus() {
+            const userId = window.currentActionUserId;
+            const username = window.currentActionUsername;
+            const isActive = window.currentActionIsActive;
+            toggleUserStatus(userId, username, !isActive);
+            closeUserActionModal();
+        }
+
+        // 删除用户
+        async function deleteUser(userId, username) {
+            try {
+                const response = await apiCall(`${API_BASE}/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response) return;
+
+                if (response.ok) {
+                    showToast(`✅ 用户 "${username}" 已删除`, 'success');
+                    loadUsers();
+                    loadStats();
+                } else {
+                    const error = await response.json();
+                    showToast('删除失败: ' + (error.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                showToast('删除失败: ' + error.message, 'error');
+            }
+        }
+
+        // 启用/禁用用户
+        async function toggleUserStatus(userId, username, enable) {
+            try {
+                const response = await apiCall(`${API_BASE}/admin/users/${userId}/status`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ is_active: enable })
+                });
+
+                if (!response) return;
+
+                if (response.ok) {
+                    const action = enable ? '激活' : '禁用';
+                    showToast(`✅ 用户 "${username}" 已${action}`, 'success');
+                    loadUsers();
+                } else {
+                    const error = await response.json();
+                    showToast('操作失败: ' + (error.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                showToast('操作失败: ' + error.message, 'error');
+            }
+        }
+
+        // 重置用户密码
+        async function resetUserPassword(userId, username) {
+            const newPassword = prompt(`请输入用户 "${username}" 的新密码 (至少6位):`);
+            if (!newPassword) return;
+            if (newPassword.length < 6) {
+                showToast('密码长度至少6位', 'error');
+                return;
+            }
+
+            try {
+                const response = await apiCall(`${API_BASE}/admin/users/${userId}/reset-password`, {
+                    method: 'POST',
+                    body: JSON.stringify({ password: newPassword })
+                });
+
+                if (!response) return;
+
+                if (response.ok) {
+                    showToast(`✅ 用户 "${username}" 的密码已重置`, 'success');
+                } else {
+                    const error = await response.json();
+                    showToast('重置失败: ' + (error.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                showToast('重置失败: ' + error.message, 'error');
+            }
+        }
+
+        // 刷新用户订阅令牌
+        async function refreshUserToken(userId, username) {
+            if (!confirm(`确定要刷新用户 "${username}" 的订阅令牌吗？旧令牌将失效！`)) return;
+
+            try {
+                const response = await apiCall(`${API_BASE}/admin/users/${userId}/refresh-subscription-token`, {
+                    method: 'POST'
+                });
+
+                if (!response) return;
+
+                const data = await response.json();
+                if (response.ok) {
+                    showToast(`✅ 订阅令牌已刷新\n新令牌: ${data.subscription_token.substring(0, 20)}...`, 'success');
+                    loadUsers();
+                } else {
+                    showToast('刷新失败: ' + (data.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                showToast('刷新失败: ' + error.message, 'error');
+            }
+        }
+
+        // 切换订阅启用状态
+        async function toggleSubscription(subscriptionId, enable) {
+            try {
+                const response = await apiCall(`${API_BASE}/subscriptions/${subscriptionId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ enabled: enable })
+                });
+
+                if (!response) return;
+
+                if (response.ok) {
+                    const action = enable ? '启用' : '禁用';
+                    showToast(`✅ 订阅已${action}`, 'success');
+                    loadSubscriptions();
+                    loadStats();
+                } else {
+                    const error = await response.json();
+                    showToast('操作失败: ' + (error.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                showToast('操作失败: ' + error.message, 'error');
+            }
+        }
+
+        async function handleUserSubmit(event) {
+            event.preventDefault();
+
+            const userId = document.getElementById('userId').textContent;
+            const username = document.getElementById('userUsername').value;
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+            const isAdmin = document.getElementById('userIsAdmin').checked;
+
+            // 密码验证：新增用户必需，编辑用户可选
+            if (!userId && !password) {
+                showToast('新增用户必须输入密码', 'error');
+                return;
+            }
+
+            const data = {
+                username,
+                email,
+                is_admin: isAdmin
+            };
+
+            if (password) {
+                data.password = password;
+            }
+
+            try {
+                const url = userId ? `${API_BASE}/admin/users/${userId}` : `${API_BASE}/admin/users`;
+                const method = userId ? 'PUT' : 'POST';
+
+                const response = await apiCall(url, {
+                    method,
+                    body: JSON.stringify(data)
+                });
+
+                if (!response) return;
+
+                if (response.ok) {
+                    showToast(userId ? '✅ 用户已更新' : '✅ 用户已创建', 'success');
+                    closeUserModal();
+                    loadUsers();
+                    loadStats();
+                } else {
+                    const error = await response.json();
+                    showToast('操作失败: ' + (error.detail || '未知错误'), 'error');
+                }
+            } catch (error) {
+                showToast('操作失败: ' + error.message, 'error');
+            }
+        }
+
+        // Toast 提示函数
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // 模态框外部点击关闭
+        document.addEventListener('click', (e) => {
+            const userModal = document.getElementById('userModal');
+            const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+            const userActionModal = document.getElementById('userActionModal');
+
+            if (e.target === userModal) {
+                closeUserModal();
+            }
+            if (e.target === deleteConfirmModal) {
+                closeDeleteConfirmModal();
+            }
+            if (e.target === userActionModal) {
+                closeUserActionModal();
+            }
+        });
+    </script>
+</body>
+</html>
